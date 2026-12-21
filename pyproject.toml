@@ -7,7 +7,9 @@ authors = [
     { name = "hayden.fish063@myci.csuci.edu", email = "hayden.fish@icloud.com" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "pytest>=9.2.0",
+]
 
 [project.scripts]
 sensor-controller = "sensor_controller:main"
