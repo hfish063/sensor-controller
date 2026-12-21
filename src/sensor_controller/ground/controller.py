@@ -2,7 +2,11 @@ import logging
 from typing import Any, assert_never
 
 from sensor_controller.client import SensorClient
-from sensor_controller.errors import CommunicationError, InvalidCommandError, SensorError
+from sensor_controller.errors import (
+    CommunicationError,
+    InvalidCommandError,
+    SensorError,
+)
 from sensor_controller.ground.commands import GroundCommand
 from sensor_controller.ground.models import GroundReply, Health, SensorHealth
 

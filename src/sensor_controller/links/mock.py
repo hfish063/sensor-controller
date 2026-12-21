@@ -25,7 +25,10 @@ class MockSensorLink(SensorLink):
         if request.command is Command.CAPTURE:
             return self._capture()
 
-        return Reply(Status.OK, Telemetry(self.exposure_us, self.temperature_c, self._has_fault()))
+        return Reply(
+            Status.OK,
+            Telemetry(self.exposure_us, self.temperature_c, self._has_fault()),
+        )
 
     def _capture(self) -> Reply:
         if self.temperature_c >= FAULT_TEMPERATURE_C:
