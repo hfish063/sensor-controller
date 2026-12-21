@@ -14,6 +14,9 @@ The program supports the following
 
 ```mermaid
 flowchart LR
-    A["Ground (User)"] -->|User commands| B["Sensor Controller"] -->|Sensor commands| C["Sensor & Firmware"]
-    C -->|Telemetry| B -->|State of health| A
+    A["Ground (User)"] -->|User commands| B["Sensor Controller"]
+    B -->|Sensor commands| C["Sensor & Firmware"]
+
+    C -->|Telemetry| B
+    B -->|State of health| A
 ```
