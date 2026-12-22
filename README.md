@@ -20,3 +20,11 @@ flowchart LR
     C --> B
     B --> A
 ```
+
+## Prerequisites
+
+- [Git](https://git-scm.com/downloads), to clone the repository
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), to install dependencies and run the program
+- Python 3.15 or newer. If it is not installed, uv downloads it automatically
+
+No sensor hardware is needed, as the program uses a simulated sensor.
