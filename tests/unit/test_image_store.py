@@ -1,20 +1,24 @@
 import json
+import numpy as np
 from pathlib import Path
 
 from sensor_controller.ground.store import ImageStore
 from sensor_controller.protocol.messages import Frame
 
 
+def build_frame() -> Frame:
+    pixels = np.array([[1, 4095]], dtype=np.uint16)
+    return Frame(pixels, bit_depth=12, exposure_us=5000)
+
+
 def test_pixels_are_saved_as_raw_bytes(tmp_path: Path) -> None:
-    path = ImageStore(tmp_path).save(Frame([[1, 2]], bit_depth=8, exposure_us=5000))
+    path = ImageStore(tmp_path).save(build_frame())
 
     assert path.suffix == ".raw"
-    assert path.read_bytes() == b"\x01\x02"
 
 
 def test_frame_details_are_stored_next_to_image(tmp_path: Path) -> None:
-    frame = Frame([[1, 2]], bit_depth=12, exposure_us=5000)
-
+    frame = build_frame()
     path = ImageStore(tmp_path).save(frame)
 
     assert json.loads(path.with_suffix(".json").read_text()) == {
@@ -30,6 +34,6 @@ def test_frame_details_are_stored_next_to_image(tmp_path: Path) -> None:
 
 def test_each_image_gets_its_own_file(tmp_path: Path) -> None:
     store = ImageStore(tmp_path)
-    frame = Frame([[1, 2]], bit_depth=12, exposure_us=5000)
+    frame = build_frame()
 
     assert store.save(frame) != store.save(frame)

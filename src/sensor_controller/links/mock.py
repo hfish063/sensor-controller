@@ -1,3 +1,5 @@
+import numpy as np
+
 from sensor_controller.links.base import SensorLink
 from sensor_controller.protocol.commands import Command, Status
 from sensor_controller.protocol.messages import Frame, Reply, Request, Telemetry
@@ -14,6 +16,7 @@ class MockSensorLink(SensorLink):
         self.replies_to_drop = 0
         self.temperature_c = 35.0
         self.exposure_us = 10000
+        self._rng = np.random.default_rng()
 
     def send(self, request: Request) -> Reply:
         if self.replies_to_drop > 0:
@@ -35,9 +38,14 @@ class MockSensorLink(SensorLink):
         if self.temperature_c >= FAULT_TEMPERATURE_C:
             return Reply(Status.FAULT)
 
-        image_data = [[0] * 540 for _ in range(540)]
+        pixels = self._rng.integers(
+            0,
+            2**BIT_DEPTH,
+            size=(540, 540),
+            dtype=np.uint16,
+        )
 
-        return Reply(Status.OK, Frame(image_data, self.exposure_us, BIT_DEPTH))
+        return Reply(Status.OK, Frame(pixels, self.exposure_us, BIT_DEPTH))
 
     def _has_fault(self) -> bool:
         return self.temperature_c >= FAULT_TEMPERATURE_C

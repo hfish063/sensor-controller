@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+import numpy as np
+
 from sensor_controller.protocol.commands import Command, Status
 
 
@@ -28,9 +30,9 @@ class Telemetry:
     has_fault: bool
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Frame:
-    pixels: list[list[int]]
+    pixels: np.ndarray
     exposure_us: int
     bit_depth: int
     captured_at: datetime = field(default_factory=lambda: datetime.now(UTC))
