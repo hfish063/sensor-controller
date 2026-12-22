@@ -24,7 +24,7 @@ class ImageStore:
             raise StorageError(f"Unsupported bit depth: {frame.bit_depth}")
 
         if frame.pixels.max() >= 2**frame.bit_depth:
-            raise StorageError(f"Pixel value exceeds the frame's bit depth")
+            raise StorageError("Pixel value exceeds the frame's bit depth")
 
         # Round up to whole bytes
         bytes_per_pixel = (frame.bit_depth + 7) // 8
