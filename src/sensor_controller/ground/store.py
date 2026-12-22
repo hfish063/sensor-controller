@@ -10,7 +10,7 @@ BYTE_ORDER = "little"
 
 class ImageStore:
     """Saves each frame as a .raw file, within a specified folder.
-    
+
     Image metadata is saved in a .json sidecar file.
     """
 
@@ -42,7 +42,7 @@ class ImageStore:
                 "bytes_per_pixel": bytes_per_pixel,
                 "byte_order": BYTE_ORDER,
                 "exposure_us": frame.exposure_us,
-                "captured_at": frame.captured_at.isoformat()
+                "captured_at": frame.captured_at.isoformat(),
             }
 
             path.with_suffix(".json").write_text(json.dumps(details))
