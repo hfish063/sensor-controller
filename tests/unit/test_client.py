@@ -13,7 +13,8 @@ def test_exposure_is_reported() -> None:
 
 
 def test_capture_returns_rows_of_pixels() -> None:
-    image = SensorClient(MockSensorLink()).capture()
+    frame = SensorClient(MockSensorLink()).capture()
+    image = frame.pixels
 
     assert len(image) != 0
     assert all(len(row) != 0 for row in image)

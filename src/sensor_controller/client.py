@@ -3,7 +3,7 @@ from typing import Any
 from sensor_controller.errors import CommunicationError, SensorFaultError
 from sensor_controller.links.base import SensorLink
 from sensor_controller.protocol.commands import Command, Status
-from sensor_controller.protocol.messages import Reply, Request, Telemetry
+from sensor_controller.protocol.messages import Frame, Reply, Request, Telemetry
 
 MAX_ATTEMPTS = 3
 
@@ -18,7 +18,7 @@ class SensorClient:
     def get_telemetry(self) -> Telemetry:
         return self._send(Request(Command.GET_TELEMETRY))
 
-    def capture(self) -> list[list[int]]:
+    def capture(self) -> Frame:
         return self._send(Request(Command.CAPTURE))
 
     def _send(self, request: Request) -> Any:

@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 from typing import Any, assert_never
 
 from sensor_controller.client import SensorClient
@@ -9,6 +10,7 @@ from sensor_controller.errors import (
 )
 from sensor_controller.ground.commands import GroundCommand
 from sensor_controller.ground.models import GroundReply, Health, SensorHealth
+from sensor_controller.ground.store import ImageStore
 
 logger = logging.getLogger(__name__)
 
@@ -19,8 +21,9 @@ MAX_EXPOSURE_US = 1000000
 class SensorController:
     """Runs ground commands on the sensor."""
 
-    def __init__(self, client: SensorClient) -> None:
+    def __init__(self, client: SensorClient, image_store: ImageStore) -> None:
         self._client = client
+        self._image_store = image_store
 
     def handle(self, command: str, value: int | None = None) -> GroundReply:
         logger.info("Command: %s %s", command, value)
@@ -45,7 +48,7 @@ class SensorController:
             case GroundCommand.SET_EXPOSURE:
                 return self._set_exposure(value)
             case GroundCommand.CAPTURE:
-                return self._client.capture()
+                return self._capture()
             case GroundCommand.HEALTH_CHECK:
                 return self._health_check()
             case _:
@@ -58,6 +61,10 @@ class SensorController:
             )
 
         self._client.set_exposure(value)
+
+    def _capture(self) -> Path:
+        frame = self._client.capture()
+        return self._image_store.save(frame)
 
     def _health_check(self) -> SensorHealth:
         try:
