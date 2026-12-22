@@ -30,7 +30,8 @@ class ImageStore:
         bytes_per_pixel = (frame.bit_depth + 7) // 8
 
         # Construct .raw byte matrix
-        raw = np.asarray(frame.pixels, dtype=f"<u{bytes_per_pixel}").tobytes()
+        dtype = np.dtype(f"u{bytes_per_pixel}").newbyteorder(BYTE_ORDER)
+        raw = np.asarray(frame.pixels, dtype=dtype).tobytes()
 
         path = self._folder / f"{uuid4()}.raw"
 
