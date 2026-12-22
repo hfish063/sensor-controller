@@ -12,3 +12,7 @@ class CommunicationError(SensorError):
 
 class InvalidCommandError(SensorError):
     pass
+
+
+class StorageError(SensorError):
+    pass
