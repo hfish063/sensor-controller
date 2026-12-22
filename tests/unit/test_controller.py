@@ -25,7 +25,7 @@ def test_ground_can_capture_an_image() -> None:
     reply = controller.handle("capture")
 
     assert reply.ok
-    assert len(reply.data) != 0
+    assert len(reply.data.pixels) != 0
 
 
 def test_sensor_fault_is_reported_to_the_ground() -> None:
@@ -72,3 +72,14 @@ def test_health_is_reported_when_sensor_is_offline() -> None:
 
     assert reply.ok
     assert reply.data.health is Health.OFFLINE
+
+
+def test_capture_returns_a_frame() -> None:
+    client = SensorClient(MockSensorLink())
+    client.set_exposure(5000)
+
+    frame = client.capture()
+
+    assert (frame.width, frame.height) == (540, 540)
+    assert frame.exposure_us == 5000
+    assert frame.bit_depth == 12

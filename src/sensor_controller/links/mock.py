@@ -1,8 +1,9 @@
 from sensor_controller.links.base import SensorLink
 from sensor_controller.protocol.commands import Command, Status
-from sensor_controller.protocol.messages import Reply, Request, Telemetry
+from sensor_controller.protocol.messages import Frame, Reply, Request, Telemetry
 
 FAULT_TEMPERATURE_C = 85.0
+BIT_DEPTH = 12
 
 
 class MockSensorLink(SensorLink):
@@ -36,7 +37,7 @@ class MockSensorLink(SensorLink):
 
         image_data = [[0] * 540 for _ in range(540)]
 
-        return Reply(Status.OK, image_data)
+        return Reply(Status.OK, Frame(image_data, self.exposure_us, BIT_DEPTH))
 
     def _has_fault(self) -> bool:
         return self.temperature_c >= FAULT_TEMPERATURE_C
