@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sensor_controller.client import SensorClient
 from sensor_controller.ground.controller import SensorController
+from sensor_controller.ground.models import GroundReply, SensorHealth
 from sensor_controller.ground.store import ImageStore
 from sensor_controller.links.mock import MockSensorLink
 
@@ -35,6 +36,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def format_reply(reply: GroundReply) -> str:
+    if not reply.ok:
+        return f"Error: {reply.error}"
+
+    match reply.data:
+        case int() as exposure_us:
+            return f"Exposure set to {exposure_us} us"
+        case Path() as path:
+            return f"Image saved to {path}"
+        case SensorHealth(health=health, telemetry=None):
+            return f"Health: {health.value}"
+        case SensorHealth(health=health, telemetry=telemetry):
+            return (
+                f"Health: {health.value}, "
+                f"{telemetry.temperature_c} C, "
+                f"exposure {telemetry.exposure_us} us"
+            )
+        case _:
+            return str(reply.data)
+
+
 def run(controller: SensorController) -> None:
     print("Commands: set_exposure <us>, capture, health_check, quit")
 
@@ -56,7 +78,7 @@ def run(controller: SensorController) -> None:
             continue
 
         reply = controller.handle(words[0], value)
-        print(reply.data if reply.ok else f"Error: {reply.error}")
+        print(format_reply(reply))
 
 
 def main() -> None:

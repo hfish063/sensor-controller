@@ -12,8 +12,8 @@ class SensorClient:
     def __init__(self, link: SensorLink) -> None:
         self._link = link
 
-    def set_exposure(self, exposure_us: int) -> None:
-        self._send(Request(Command.SET_EXPOSURE, exposure_us))
+    def set_exposure(self, exposure_us: int) -> int:
+        return self._send(Request(Command.SET_EXPOSURE, exposure_us))
 
     def get_telemetry(self) -> Telemetry:
         return self._send(Request(Command.GET_TELEMETRY))

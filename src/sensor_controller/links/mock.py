@@ -25,7 +25,7 @@ class MockSensorLink(SensorLink):
 
         if request.command is Command.SET_EXPOSURE:
             self.exposure_us = request.data
-            return Reply(Status.OK)
+            return Reply(Status.OK, self.exposure_us)
         if request.command is Command.CAPTURE:
             return self._capture()
 
