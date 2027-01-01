@@ -28,3 +28,39 @@ flowchart LR
 - Python 3.15 or newer. If it is not installed, uv downloads it automatically
 
 No sensor hardware is needed, as the program uses a simulated sensor.
+
+## Usage
+
+### Running the Program
+
+From the project folder:
+
+```sh
+uv sync
+uv run sensor-controller
+```
+
+To simulate lost replies from the sensor:
+
+```sh
+uv run sensor-controller --drop-replies 2
+```
+
+Each command is attempted up to 3 times, so dropping 3 or more replies makes the sensor appear offline.
+
+### Commands
+
+| Command | Description |
+| --- | --- |
+| `set_exposure <us>` | Set the exposure time, from 10 to 1000000 microseconds |
+| `capture` | Capture an image and save it to `captures/` |
+| `health_check` | Show the sensor's health and telemetry |
+| `quit` | Exit the program |
+
+Each image is saved as a `.raw` file, with its details in a matching `.json` file.
+
+### Running the Tests
+
+```sh
+uv run pytest
+```
