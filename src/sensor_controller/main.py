@@ -1,3 +1,5 @@
+import argparse
+from collections.abc import Sequence
 from pathlib import Path
 
 from sensor_controller.client import SensorClient
@@ -6,6 +8,31 @@ from sensor_controller.ground.store import ImageStore
 from sensor_controller.links.mock import MockSensorLink
 
 CAPTURES_FOLDER = Path("captures")
+
+
+def non_negative_int(text: str) -> int:
+    value = int(text)
+
+    if value < 0:
+        raise argparse.ArgumentTypeError("Must be 0 or greater")
+
+    return value
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="sensor-controller",
+        description="Control a simulated generic imaging sensor.",
+    )
+    parser.add_argument(
+        "--drop-replies",
+        type=non_negative_int,
+        default=0,
+        metavar="N",
+        help="drop the sensor's first N replies, to demo retries (default: 0)",
+    )
+
+    return parser.parse_args(argv)
 
 
 def run(controller: SensorController) -> None:
@@ -33,6 +60,11 @@ def run(controller: SensorController) -> None:
 
 
 def main() -> None:
-    client = SensorClient(MockSensorLink())
+    args = parse_args()
+
+    link = MockSensorLink(replies_to_drop=args.drop_replies)
+    client = SensorClient(link)
+
     controller = SensorController(client, ImageStore(CAPTURES_FOLDER))
+
     run(controller)

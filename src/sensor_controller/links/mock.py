@@ -11,9 +11,9 @@ BIT_DEPTH = 12
 class MockSensorLink(SensorLink):
     """In-memory stand-in for the link to the sensor: answers requests without hardware."""
 
-    def __init__(self) -> None:
+    def __init__(self, replies_to_drop: int = 0) -> None:
         # Test control on the mock link. Says how many of the next replies should go missing.
-        self.replies_to_drop = 0
+        self.replies_to_drop = replies_to_drop
         self.temperature_c = 35.0
         self.exposure_us = 10000
         self._rng = np.random.default_rng()
