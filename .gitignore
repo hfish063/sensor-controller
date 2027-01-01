@@ -18,3 +18,6 @@ htmlcov/
 
 # Sensor images
 captures/
+
+# Logging
+*.log
