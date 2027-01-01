@@ -54,13 +54,13 @@ class SensorController:
             case _:
                 assert_never(command)
 
-    def _set_exposure(self, value: int | None) -> None:
+    def _set_exposure(self, value: int | None) -> int:
         if value is None or not MIN_EXPOSURE_US <= value <= MAX_EXPOSURE_US:
             raise InvalidCommandError(
                 f"Exposure must be {MIN_EXPOSURE_US}-{MAX_EXPOSURE_US} us"
             )
 
-        self._client.set_exposure(value)
+        return self._client.set_exposure(value)
 
     def _capture(self) -> Path:
         frame = self._client.capture()
