@@ -18,6 +18,9 @@ class MockSensorLink(SensorLink):
         self.exposure_us = 10000
         self._rng = np.random.default_rng()
 
+    def _has_fault(self) -> bool:
+        return self.temperature_c >= FAULT_TEMPERATURE_C
+
     def send(self, request: Request) -> Reply:
         if self.replies_to_drop > 0:
             self.replies_to_drop -= 1
@@ -35,7 +38,7 @@ class MockSensorLink(SensorLink):
         )
 
     def _capture(self) -> Reply:
-        if self.temperature_c >= FAULT_TEMPERATURE_C:
+        if self._has_fault():
             return Reply(Status.FAULT)
 
         pixels = self._rng.integers(
@@ -46,6 +49,3 @@ class MockSensorLink(SensorLink):
         )
 
         return Reply(Status.OK, Frame(pixels, self.exposure_us, BIT_DEPTH))
-
-    def _has_fault(self) -> bool:
-        return self.temperature_c >= FAULT_TEMPERATURE_C
