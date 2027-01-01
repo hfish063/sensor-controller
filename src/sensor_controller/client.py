@@ -1,9 +1,12 @@
+import logging
 from typing import Any
 
 from sensor_controller.errors import CommunicationError, SensorFaultError
 from sensor_controller.links.base import SensorLink
 from sensor_controller.protocol.commands import Command, Status
 from sensor_controller.protocol.messages import Frame, Reply, Request, Telemetry
+
+logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 3
 
@@ -30,10 +33,16 @@ class SensorClient:
         return reply.data
 
     def _exchange(self, request: Request) -> Reply:
-        for _ in range(MAX_ATTEMPTS):
+        for attempt in range(MAX_ATTEMPTS):
             try:
                 return self._link.send(request)
             except TimeoutError:
+                logger.warning(
+                    "No reply to %s (attempt %d/%d)",
+                    request.command.value,
+                    attempt + 1,
+                    MAX_ATTEMPTS,
+                )
                 continue
 
         raise CommunicationError(f"No reply after {MAX_ATTEMPTS} attempts")
