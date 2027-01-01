@@ -1,4 +1,5 @@
 import argparse
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -82,6 +83,8 @@ def run(controller: SensorController) -> None:
 
 
 def main() -> None:
+    logging.basicConfig(filename="sensor.log", level=logging.INFO)
+
     args = parse_args()
 
     link = MockSensorLink(replies_to_drop=args.drop_replies)

@@ -30,6 +30,9 @@ class SensorController:
 
         try:
             data = self._run(self._parse(command), value)
+        except InvalidCommandError as error:
+            logger.warning("%s rejected: %s", command, error)
+            return GroundReply(ok=False, error=str(error))
         except SensorError as error:
             logger.error("%s failed: %s", command, error)
             return GroundReply(ok=False, error=str(error))
