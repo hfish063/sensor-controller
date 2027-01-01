@@ -21,6 +21,19 @@ class MockSensorLink(SensorLink):
     def _has_fault(self) -> bool:
         return self.temperature_c >= FAULT_TEMPERATURE_C
 
+    def _capture(self) -> Reply:
+        if self._has_fault():
+            return Reply(Status.FAULT)
+
+        pixels = self._rng.integers(
+            0,
+            2**BIT_DEPTH,
+            size=(540, 540),
+            dtype=np.uint16,
+        )
+
+        return Reply(Status.OK, Frame(pixels, self.exposure_us, BIT_DEPTH))
+
     def send(self, request: Request) -> Reply:
         if self.replies_to_drop > 0:
             self.replies_to_drop -= 1
@@ -36,16 +49,3 @@ class MockSensorLink(SensorLink):
             Status.OK,
             Telemetry(self.exposure_us, self.temperature_c, self._has_fault()),
         )
-
-    def _capture(self) -> Reply:
-        if self._has_fault():
-            return Reply(Status.FAULT)
-
-        pixels = self._rng.integers(
-            0,
-            2**BIT_DEPTH,
-            size=(540, 540),
-            dtype=np.uint16,
-        )
-
-        return Reply(Status.OK, Frame(pixels, self.exposure_us, BIT_DEPTH))
